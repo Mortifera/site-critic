@@ -80,3 +80,10 @@ export interface AnalyzeRequest {
   device?: Device;
   depth?: Depth;
 }
+
+export type ChatMode = "video" | "analysis";
+
+export interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}

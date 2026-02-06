@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 
 export function Header() {
   return (
@@ -20,12 +19,13 @@ export function Header() {
     >
       <Link href="/" className="flex items-center">
         <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E8E6DF]">
-          <Image
-            src="/images/logo-icon.png"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo.svg"
             alt="SiteCritic"
-            width={20}
-            height={20}
-            className="w-5 h-5"
+            width={22}
+            height={22}
+            className="w-[22px] h-[22px]"
           />
           <span className="font-serif text-lg font-bold tracking-tight text-[var(--foreground)]">
             Site

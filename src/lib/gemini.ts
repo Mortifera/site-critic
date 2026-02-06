@@ -139,7 +139,7 @@ const analysisJsonSchema = {
  * Parse MP4 moov/mvhd atom to extract video duration in seconds.
  * Returns null if the duration cannot be determined.
  */
-function getMp4Duration(buffer: ArrayBuffer): number | null {
+export function getMp4Duration(buffer: ArrayBuffer): number | null {
   const view = new DataView(buffer);
   const len = view.byteLength;
 
@@ -192,7 +192,7 @@ function getMp4Duration(buffer: ArrayBuffer): number | null {
  *   20-30s → 10 fps
  *   30s+   → 1 fps  (Gemini default)
  */
-function chooseFps(durationSec: number): number {
+export function chooseFps(durationSec: number): number {
   if (durationSec < 20) return 24; // SDK max is 24
   if (durationSec <= 30) return 10;
   return 1;

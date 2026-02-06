@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 
 export function Footer() {
   return (
@@ -15,8 +14,9 @@ export function Footer() {
       {/* Decorative divider with logo */}
       <div className="flex items-center justify-center gap-4 mb-10">
         <div className="h-px w-16 bg-gradient-to-r from-transparent to-[var(--primary)]/30" />
-        <Image
-          src="/images/logo-icon.png"
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/logo.svg"
           alt=""
           width={36}
           height={36}
