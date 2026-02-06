@@ -1,5 +1,9 @@
 # SiteCritic
 
+<p align="center">
+  <img src="public/images/readme-hero.png" alt="SiteCritic" width="720" />
+</p>
+
 AI-powered design feedback from a walkthrough recording of your website. Paste a URL, get a designer-grade critique in minutes.
 
 SiteCritic generates a realistic scroll-through video of any website, then uses Gemini's video understanding to produce timestamped, actionable feedback on visual design, motion quality, UX, and narrative flow.
