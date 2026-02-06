@@ -6,10 +6,12 @@ import {
   updateJobError,
 } from "@/lib/db";
 import { analyzeVideo } from "@/lib/gemini";
+import { extractClientKeys } from "@/lib/extract-keys";
 
 export async function POST(request: NextRequest) {
   try {
     const { jobId } = await request.json();
+    const { geminiApiKey } = extractClientKeys(request);
 
     if (!jobId || typeof jobId !== "string") {
       return NextResponse.json({ error: "Missing jobId" }, { status: 400 });
@@ -31,7 +33,7 @@ export async function POST(request: NextRequest) {
     updateJobStatus(jobId, "analyzing");
 
     // Fire-and-forget
-    reanalyze(jobId, job.video_url);
+    reanalyze(jobId, job.video_url, geminiApiKey);
 
     return NextResponse.json({ jobId });
   } catch (e) {
@@ -40,9 +42,9 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function reanalyze(jobId: string, videoUrl: string) {
+async function reanalyze(jobId: string, videoUrl: string, geminiApiKey?: string) {
   try {
-    const analysis = await analyzeVideo(videoUrl);
+    const analysis = await analyzeVideo(videoUrl, geminiApiKey);
     updateJobAnalysis(jobId, JSON.stringify(analysis));
   } catch (e) {
     const message = e instanceof Error ? e.message : "Re-analysis failed";

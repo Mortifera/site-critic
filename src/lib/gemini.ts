@@ -187,14 +187,19 @@ export function getMp4Duration(buffer: ArrayBuffer): number | null {
 }
 
 /**
- * Choose FPS for Gemini based on video duration:
- *   < 20s  → 30 fps (maximum detail)
- *   20-30s → 10 fps
- *   30s+   → 1 fps  (Gemini default)
+ * Choose FPS for Gemini based on video duration using piecewise linear interpolation:
+ *   0–20s   → 24 fps (maximum detail)
+ *   20–30s  → 24 → 15 fps
+ *   30–60s  → 15 → 5 fps
+ *   60–100s → 5 → 1 fps
+ *   100s+   → 1 fps (floor)
  */
 export function chooseFps(durationSec: number): number {
-  if (durationSec < 20) return 24; // SDK max is 24
-  if (durationSec <= 30) return 10;
+  const d = durationSec;
+  if (d <= 20) return 24;
+  if (d <= 30) return Math.round(24 - 0.9 * (d - 20));
+  if (d <= 60) return Math.round(15 - (10 / 30) * (d - 30));
+  if (d <= 100) return Math.round(5 - 0.1 * (d - 60));
   return 1;
 }
 
@@ -213,9 +218,10 @@ Your critique MUST cover:
 Be CONCRETE and SPECIFIC. Reference exact timestamps. Provide actionable fixes, not vague opinions.`;
 
 export async function analyzeVideo(
-  videoUrl: string
+  videoUrl: string,
+  overrideApiKey?: string
 ): Promise<AnalysisResult> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = overrideApiKey || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
 
   const ai = new GoogleGenAI({ apiKey });
@@ -229,6 +235,9 @@ export async function analyzeVideo(
   const videoBase64 = Buffer.from(videoBuffer).toString("base64");
 
   const durationSec = getMp4Duration(videoBuffer);
+  if (durationSec != null && durationSec >= 120) {
+    throw new Error("Video too long (over 2 minutes). Please try a shorter page.");
+  }
   const fps = durationSec != null ? chooseFps(durationSec) : 1;
 
   const response = await ai.models.generateContent({

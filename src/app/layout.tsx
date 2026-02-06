@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { ByokWrapper } from "@/components/byok-wrapper";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -40,9 +41,11 @@ export default function RootLayout({
         className={`${playfair.variable} ${dmSans.variable} ${geistMono.variable} antialiased min-h-screen`}
       >
         <SmoothScroll>
-          <Header />
-          {children}
-          <Footer />
+          <ByokWrapper>
+            <Header />
+            {children}
+            <Footer />
+          </ByokWrapper>
         </SmoothScroll>
         <Toaster
           theme="light"

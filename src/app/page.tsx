@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { UrlInput } from "@/components/url-input";
+import { useByok } from "@/lib/byok-context";
 import Image from "next/image";
 
 const easeOutQuart = [0.25, 1, 0.5, 1] as const;
@@ -33,15 +34,17 @@ const STEPS = [
 export default function Home() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const { isByok, configLoaded, keys, promptForKeys, getKeyHeaders } = useByok();
+  const pendingSubmission = useRef<{ url: string; device: string; depth: string } | null>(null);
 
-  async function handleSubmit(url: string, device: string, depth: string) {
+  const doSubmit = useCallback(async (url: string, device: string, depth: string) => {
     setIsLoading(true);
     toast.info("Starting analysis...");
 
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getKeyHeaders() },
         body: JSON.stringify({ url, device, depth }),
       });
 
@@ -59,6 +62,24 @@ export default function Home() {
       toast.error("Something went wrong. Please try again.");
       setIsLoading(false);
     }
+  }, [getKeyHeaders, router]);
+
+  // Auto-retry pending submission after keys are entered
+  useEffect(() => {
+    if (pendingSubmission.current && keys) {
+      const { url, device, depth } = pendingSubmission.current;
+      pendingSubmission.current = null;
+      doSubmit(url, device, depth);
+    }
+  }, [keys, doSubmit]);
+
+  function handleSubmit(url: string, device: string, depth: string) {
+    if (isByok && !keys?.urlboxSecret && !keys?.geminiApiKey) {
+      pendingSubmission.current = { url, device, depth };
+      promptForKeys();
+      return;
+    }
+    doSubmit(url, device, depth);
   }
 
   return (
@@ -83,6 +104,23 @@ export default function Home() {
         </motion.div>
 
         <div className="relative z-10 w-full max-w-3xl mx-auto text-center">
+          {isByok && configLoaded && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: easeOutQuart }}
+              className="mb-4"
+            >
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="M2 17l10 5 10-5" />
+                  <path d="M2 12l10 5 10-5" />
+                </svg>
+                Open Source Version
+              </span>
+            </motion.div>
+          )}
           <motion.h1
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}

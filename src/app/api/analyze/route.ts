@@ -10,6 +10,7 @@ import {
 } from "@/lib/db";
 import { render } from "@/lib/urlbox";
 import { analyzeVideo } from "@/lib/gemini";
+import { extractClientKeys } from "@/lib/extract-keys";
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,12 +26,13 @@ export async function POST(request: NextRequest) {
 
     const jobId = uuidv4();
     const { url, device, depth } = parsed.data;
+    const { urlboxSecret, geminiApiKey } = extractClientKeys(request);
 
     createJob(jobId, url, device, depth);
     updateJobStatus(jobId, "recording");
 
     // Fire-and-forget: render video then analyze
-    processJob(jobId, url, device);
+    processJob(jobId, url, device, urlboxSecret, geminiApiKey);
 
     return NextResponse.json({ jobId });
   } catch (e) {
@@ -42,13 +44,15 @@ export async function POST(request: NextRequest) {
 async function processJob(
   jobId: string,
   url: string,
-  device: "desktop" | "mobile"
+  device: "desktop" | "mobile",
+  urlboxSecret?: string,
+  geminiApiKey?: string
 ) {
   try {
-    const videoUrl = await render({ url, device });
+    const videoUrl = await render({ url, device }, urlboxSecret);
     updateJobVideo(jobId, videoUrl);
 
-    const analysis = await analyzeVideo(videoUrl);
+    const analysis = await analyzeVideo(videoUrl, geminiApiKey);
     updateJobAnalysis(jobId, JSON.stringify(analysis));
   } catch (e) {
     const message = e instanceof Error ? e.message : "Unknown error";

@@ -7,8 +7,8 @@ interface UrlboxRenderOptions {
   device: Device;
 }
 
-export async function render(options: UrlboxRenderOptions): Promise<string> {
-  const secret = process.env.URLBOX_SECRET;
+export async function render(options: UrlboxRenderOptions, overrideSecret?: string): Promise<string> {
+  const secret = overrideSecret || process.env.URLBOX_SECRET;
   if (!secret) throw new Error("URLBOX_SECRET not configured");
 
   const width = options.device === "mobile" ? 390 : 1440;

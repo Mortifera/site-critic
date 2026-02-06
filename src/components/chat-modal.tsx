@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ChatMessage, ChatMode } from "@/lib/types";
 import { useLenis } from "@/components/smooth-scroll";
+import { useByok } from "@/lib/byok-context";
 
 const easeOutQuart = [0.25, 1, 0.5, 1] as const;
 
@@ -32,6 +33,7 @@ export function ChatModal({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const lenis = useLenis();
+  const { getKeyHeaders } = useByok();
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -93,7 +95,7 @@ export function ChatModal({
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getKeyHeaders() },
         body: JSON.stringify({
           jobId,
           mode,

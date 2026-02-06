@@ -2,8 +2,10 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useByok } from "@/lib/byok-context";
 
 export function Header() {
+  const { isByok, keys, promptForKeys } = useByok();
   return (
     <motion.header
       initial={{ opacity: 0, y: -10 }}
@@ -37,6 +39,18 @@ export function Header() {
       </Link>
 
       <div className="flex items-center gap-3">
+        {isByok && keys && (
+          <button
+            onClick={promptForKeys}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[var(--foreground)]/15 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground)]/70 hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)] transition-all duration-300"
+            title="Manage API Keys"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+            Keys
+          </button>
+        )}
         <Link
           href="/"
           className="hidden sm:inline-flex items-center px-4 py-2 rounded-md border border-[var(--foreground)]/15 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--foreground)]/70 hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)] transition-all duration-300"

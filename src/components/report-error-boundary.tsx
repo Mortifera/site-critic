@@ -2,10 +2,12 @@
 
 import { Component, ReactNode } from "react";
 import { motion } from "framer-motion";
+import { useByok } from "@/lib/byok-context";
 
 interface Props {
   jobId: string;
   children: ReactNode;
+  getKeyHeaders?: () => Record<string, string>;
 }
 
 interface State {
@@ -13,7 +15,7 @@ interface State {
   isRetrying: boolean;
 }
 
-export class ReportErrorBoundary extends Component<Props, State> {
+class ReportErrorBoundaryInner extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, isRetrying: false };
@@ -25,11 +27,12 @@ export class ReportErrorBoundary extends Component<Props, State> {
 
   handleRerun = async () => {
     this.setState({ isRetrying: true });
+    const keyHeaders = this.props.getKeyHeaders?.() ?? {};
 
     try {
       const res = await fetch("/api/reanalyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...keyHeaders },
         body: JSON.stringify({ jobId: this.props.jobId }),
       });
 
@@ -111,4 +114,13 @@ export class ReportErrorBoundary extends Component<Props, State> {
 
     return this.props.children;
   }
+}
+
+export function ReportErrorBoundary({ jobId, children }: { jobId: string; children: ReactNode }) {
+  const { getKeyHeaders } = useByok();
+  return (
+    <ReportErrorBoundaryInner jobId={jobId} getKeyHeaders={getKeyHeaders}>
+      {children}
+    </ReportErrorBoundaryInner>
+  );
 }

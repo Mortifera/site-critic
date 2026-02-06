@@ -8,9 +8,10 @@ export async function chatWithGemini(
   messages: ChatMessage[],
   analysis: AnalysisResult,
   url: string,
-  device: string
+  device: string,
+  overrideApiKey?: string
 ): Promise<string> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = overrideApiKey || process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
 
   const ai = new GoogleGenAI({ apiKey });

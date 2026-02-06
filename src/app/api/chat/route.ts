@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getJob } from "@/lib/db";
 import { chatWithGemini } from "@/lib/chat";
 import { AnalysisResult } from "@/lib/types";
+import { extractClientKeys } from "@/lib/extract-keys";
 
 const chatSchema = z.object({
   jobId: z.string().uuid(),
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { jobId, mode, messages } = parsed.data;
+    const { geminiApiKey } = extractClientKeys(request);
 
     const job = getJob(jobId);
     if (!job) {
@@ -52,7 +54,8 @@ export async function POST(request: NextRequest) {
       messages,
       analysis,
       job.url,
-      job.device
+      job.device,
+      geminiApiKey
     );
 
     return NextResponse.json({ message: responseText });
