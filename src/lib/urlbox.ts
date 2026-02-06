@@ -1,17 +1,13 @@
-import crypto from "crypto";
-import { Device, Depth } from "./types";
+import { Device } from "./types";
 
-const URLBOX_API_URL = "https://api.urlbox.io/v1/render";
+const URLBOX_API_URL = "https://api.urlbox.io/v1/render/sync";
 
 interface UrlboxRenderOptions {
   url: string;
   device: Device;
-  depth: Depth;
-  webhookUrl: string;
-  jobId: string;
 }
 
-export async function startRender(options: UrlboxRenderOptions): Promise<void> {
+export async function render(options: UrlboxRenderOptions): Promise<string> {
   const secret = process.env.URLBOX_SECRET;
   if (!secret) throw new Error("URLBOX_SECRET not configured");
 
@@ -28,8 +24,6 @@ export async function startRender(options: UrlboxRenderOptions): Promise<void> {
     hide_cookie_banners: true,
     click_accept: true,
     press_escape: true,
-    webhook_url: options.webhookUrl,
-    metadata: options.jobId,
   };
 
   const response = await fetch(URLBOX_API_URL, {
@@ -45,33 +39,13 @@ export async function startRender(options: UrlboxRenderOptions): Promise<void> {
     const text = await response.text();
     throw new Error(`Urlbox render failed: ${response.status} ${text}`);
   }
-}
 
-export function verifyWebhookSignature(
-  payload: string,
-  signature: string
-): boolean {
-  const webhookSecret = process.env.URLBOX_WEBHOOK_SECRET;
-  if (!webhookSecret) return false;
+  const data = await response.json();
+  const renderUrl: string = data.renderUrl;
 
-  // Urlbox signature format: t={timestamp},sha256={hash}
-  const parts = signature.split(",");
-  const timestampPart = parts.find((p) => p.startsWith("t="));
-  const hashPart = parts.find((p) => p.startsWith("sha256="));
+  if (!renderUrl) {
+    throw new Error("Urlbox returned no renderUrl");
+  }
 
-  if (!timestampPart || !hashPart) return false;
-
-  const timestamp = timestampPart.replace("t=", "");
-  const receivedHash = hashPart.replace("sha256=", "");
-
-  const signedPayload = `${timestamp}.${payload}`;
-  const expectedHash = crypto
-    .createHmac("sha256", webhookSecret)
-    .update(signedPayload)
-    .digest("hex");
-
-  return crypto.timingSafeEqual(
-    Buffer.from(receivedHash),
-    Buffer.from(expectedHash)
-  );
+  return renderUrl;
 }

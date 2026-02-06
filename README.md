@@ -10,9 +10,6 @@ SiteCritic generates a realistic scroll-through video of any website, then uses 
 URL submitted ──> Urlbox records a scroll-through video (MP4)
                       │
                       ▼
-              Webhook fires when ready
-                      │
-                      ▼
               Gemini analyzes the video
                       │
                       ▼
@@ -56,10 +53,8 @@ cp .env.local.example .env.local
 ```
 
 ```
-URLBOX_SECRET=your_urlbox_api_secret
-URLBOX_WEBHOOK_SECRET=your_urlbox_webhook_secret
+URLBOX_SECRET=your_urlbox_secret_key
 GEMINI_API_KEY=your_gemini_api_key
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
 ### Run
@@ -70,8 +65,6 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-> **Note:** For the webhook flow to work locally, you'll need to expose your local server with a tunnel (e.g. `ngrok http 3000`) and set `NEXT_PUBLIC_BASE_URL` to the tunnel URL.
-
 ## Tech Stack
 
 | Layer | Technology |
@@ -80,7 +73,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Language | TypeScript |
 | Styling | [Tailwind CSS v4](https://tailwindcss.com) |
 | Database | SQLite via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) |
-| Video Capture | [Urlbox](https://urlbox.com) (async render + webhook) |
+| Video Capture | [Urlbox](https://urlbox.com) (sync render) |
 | AI Analysis | [Gemini](https://ai.google.dev) (video understanding) |
 | Animation | [Framer Motion](https://www.framer.com/motion/) |
 | Validation | [Zod](https://zod.dev) |
@@ -95,8 +88,7 @@ src/
 │   ├── analyze/page.tsx            # Progress UI with polling
 │   ├── report/[jobId]/page.tsx     # Full report
 │   ├── api/
-│   │   ├── analyze/route.ts        # POST — create job, start render
-│   │   ├── urlbox/webhook/route.ts # POST — receive video, trigger AI
+│   │   ├── analyze/route.ts        # POST — create job, run pipeline
 │   │   └── report/[jobId]/route.ts # GET — serve report data
 │   ├── layout.tsx
 │   └── globals.css
@@ -115,7 +107,7 @@ src/
 └── lib/
     ├── types.ts                    # TypeScript types & interfaces
     ├── db.ts                       # SQLite job persistence
-    ├── urlbox.ts                   # Urlbox API + webhook verification
+    ├── urlbox.ts                   # Urlbox sync render API
     ├── gemini.ts                   # Gemini video analysis + prompt
     ├── validation.ts               # URL validation + SSRF protection
     └── actions.ts                  # Server actions
@@ -125,7 +117,6 @@ src/
 
 - URL validation restricted to `http`/`https` schemes
 - SSRF protection blocks localhost, loopback, and private network ranges
-- Urlbox webhook signature verification (`X-Urlbox-Signature`)
 - No user data stored beyond job records (URL + analysis JSON)
 
 ## License

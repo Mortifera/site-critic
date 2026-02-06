@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { ProgressStepper } from "@/components/progress-stepper";
+import { AnalysisPreview } from "@/components/analysis-preview";
 import { EmptyState } from "@/components/empty-state";
 import { JobStatus } from "@/lib/types";
 
@@ -13,6 +14,7 @@ function AnalyzeContent() {
   const router = useRouter();
   const jobId = searchParams.get("jobId");
   const [status, setStatus] = useState<JobStatus>("pending");
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const pollStatus = useCallback(async () => {
@@ -28,6 +30,7 @@ function AnalyzeContent() {
       }
 
       setStatus(data.status);
+      if (data.videoUrl) setVideoUrl(data.videoUrl);
 
       if (data.status === "complete") {
         toast.success("Report ready!");
@@ -104,30 +107,42 @@ function AnalyzeContent() {
   }
 
   return (
-    <div className="text-center">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-12"
-      >
-        <h1 className="text-3xl font-bold text-white mb-2">
-          Analyzing your site
-        </h1>
-        <p className="text-white/50 text-sm">
-          This typically takes 1–3 minutes
-        </p>
-      </motion.div>
-      <ProgressStepper status={status} />
+    <div className="w-full max-w-4xl mx-auto">
+      <AnimatePresence mode="wait">
+        {status === "analyzing" && videoUrl ? (
+          <AnalysisPreview key="preview" videoUrl={videoUrl} />
+        ) : (
+          <motion.div
+            key="stepper"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20, transition: { duration: 0.3 } }}
+            className="text-center"
+          >
+            <div className="mb-12">
+              <h1 className="font-serif text-3xl md:text-4xl font-bold text-[var(--foreground)] mb-3">
+                Analyzing your site
+              </h1>
+              <p className="text-[var(--muted-foreground)] text-sm">
+                This typically takes 1–3 minutes
+              </p>
+            </div>
+            <ProgressStepper status={status} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
 export default function AnalyzePage() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4">
+    <main className="min-h-screen flex flex-col items-center justify-center px-4 pt-[60px]">
       <Suspense
         fallback={
-          <div className="text-white/50 text-sm">Loading...</div>
+          <div className="text-[var(--muted-foreground)] text-sm">
+            Loading...
+          </div>
         }
       >
         <AnalyzeContent />

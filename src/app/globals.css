@@ -1,30 +1,54 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0c;
-  --foreground: #ededed;
-  --card: #141418;
-  --primary: #6ee7b7;
-  --muted-foreground: #71717a;
+  --background: #F2F0E9;
+  --foreground: #2C2C2B;
+  --card: #FFFFFF;
+  --card-hover: #FAF9F6;
+  --primary: #C5A059;
+  --primary-light: #E5C575;
+  --muted-foreground: #8A8A85;
+  --score-positive: #2E5C38;
+  --score-negative: #4A2521;
+  --score-medium: #8B6914;
+  --ui-dark: #333333;
+  --border: rgba(0, 0, 0, 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-dm-sans);
+  --font-serif: var(--font-playfair);
   --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Serif utility */
+.font-serif {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
 }
 
 /* Focus styles */
 *:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Premium easing */
+.ease-out-quart {
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 /* Reduced motion */
@@ -38,7 +62,7 @@ body {
   }
 }
 
-/* Scrollbar */
+/* Scrollbar - light theme */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -48,10 +72,16 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: rgba(0, 0, 0, 0.15);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Selection color */
+::selection {
+  background: rgba(197, 160, 89, 0.2);
+  color: var(--foreground);
 }

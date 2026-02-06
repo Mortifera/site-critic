@@ -11,7 +11,10 @@ import { MotionAudit } from "@/components/motion-audit";
 import { RecommendationCard } from "@/components/recommendation-card";
 import { QuickWins } from "@/components/quick-wins";
 import { EmptyState } from "@/components/empty-state";
+import { ReportErrorBoundary } from "@/components/report-error-boundary";
 import { AnalysisResult } from "@/lib/types";
+
+const easeOutQuart = [0.25, 1, 0.5, 1] as const;
 
 interface ReportData {
   id: string;
@@ -56,8 +59,8 @@ export default function ReportPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <div className="flex items-center gap-3 text-white/50">
+      <main className="min-h-screen flex items-center justify-center pt-[60px]">
+        <div className="flex items-center gap-3 text-[var(--muted-foreground)]">
           <svg
             className="animate-spin h-5 w-5"
             viewBox="0 0 24 24"
@@ -85,7 +88,7 @@ export default function ReportPage() {
 
   if (error || !report) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4">
+      <main className="min-h-screen flex items-center justify-center px-4 pt-[60px]">
         <EmptyState
           icon={
             <svg
@@ -103,7 +106,9 @@ export default function ReportPage() {
             </svg>
           }
           title="Report not found"
-          description={error || "This report may have expired or does not exist."}
+          description={
+            error || "This report may have expired or does not exist."
+          }
           action={{ label: "Start New Analysis", href: "/" }}
         />
       </main>
@@ -112,7 +117,7 @@ export default function ReportPage() {
 
   if (report.status !== "complete" || !report.analysis) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4">
+      <main className="min-h-screen flex items-center justify-center px-4 pt-[60px]">
         <EmptyState
           icon={
             <svg
@@ -143,97 +148,97 @@ export default function ReportPage() {
   const analysis = report.analysis;
 
   return (
-    <main className="min-h-screen">
-      {/* Header */}
-      <motion.header
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="border-b border-white/10 px-6 py-4"
+    <main className="min-h-screen pt-[60px]">
+      {/* Report sub-header */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, ease: easeOutQuart }}
+        className="border-b border-[var(--border)] px-6 py-4"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <a href="/" className="text-lg font-bold text-white">
-            Site<span className="text-[var(--primary)]">Critic</span>
-          </a>
+          <h1 className="font-serif text-xl font-bold text-[var(--foreground)]">
+            Design Critique
+          </h1>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-white/40 font-mono truncate max-w-xs">
+            <span className="text-sm text-[var(--muted-foreground)] font-mono truncate max-w-xs">
               {report.url}
             </span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-white/5 text-white/40">
+            <span className="px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-[var(--foreground)]/5 text-[var(--muted-foreground)]">
               {report.device}
             </span>
           </div>
         </div>
-      </motion.header>
+      </motion.div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Summary */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <h1 className="text-2xl font-bold text-white mb-4">
-            Design Critique
-          </h1>
-          <div className="flex flex-wrap gap-2">
-            {analysis.summary_bullets.map((bullet, i) => (
-              <span
-                key={i}
-                className="inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--card)] border border-white/10 text-sm text-white/70"
+      <ReportErrorBoundary jobId={jobId}>
+        <div className="max-w-7xl mx-auto px-6 py-10">
+          {/* Summary */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: easeOutQuart }}
+            className="mb-10"
+          >
+            <div className="flex flex-wrap gap-2">
+              {analysis.summary_bullets.map((bullet, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center px-4 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-sm text-[var(--foreground)]/70"
+                  style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.03)" }}
+                >
+                  {bullet}
+                </span>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Two-column layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Left column: video + scorecard */}
+            <div className="lg:col-span-5 space-y-6">
+              {report.videoUrl && <VideoPlayer url={report.videoUrl} />}
+              <Scorecard scores={analysis.scores} />
+              <AboveTheFold data={analysis.above_the_fold} />
+            </div>
+
+            {/* Right column: recommendations + timeline */}
+            <div className="lg:col-span-7 space-y-10">
+              {/* Top Recommendations */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, ease: easeOutQuart }}
               >
-                {bullet}
-              </span>
-            ))}
-          </div>
-        </motion.div>
+                <h2 className="font-serif text-xl font-semibold text-[var(--foreground)] mb-5">
+                  Top Recommendations
+                </h2>
+                <div className="space-y-3">
+                  {analysis.top_recommendations.map((rec, i) => (
+                    <RecommendationCard
+                      key={i}
+                      recommendation={rec}
+                      index={i}
+                    />
+                  ))}
+                </div>
+              </motion.div>
 
-        {/* Two-column layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left column: video + scorecard */}
-          <div className="lg:col-span-5 space-y-6">
-            {report.videoUrl && (
-              <VideoPlayer url={report.videoUrl} />
-            )}
-            <Scorecard scores={analysis.scores} />
-            <AboveTheFold data={analysis.above_the_fold} />
-          </div>
+              {/* Quick Wins */}
+              <QuickWins wins={analysis.quick_wins_60_min} />
 
-          {/* Right column: recommendations + timeline */}
-          <div className="lg:col-span-7 space-y-8">
-            {/* Top Recommendations */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <h2 className="text-lg font-semibold text-white mb-4">
-                Top Recommendations
-              </h2>
-              <div className="space-y-3">
-                {analysis.top_recommendations.map((rec, i) => (
-                  <RecommendationCard
-                    key={i}
-                    recommendation={rec}
-                    index={i}
-                  />
-                ))}
-              </div>
-            </motion.div>
+              {/* Timeline */}
+              <TimelineList notes={analysis.timeline_notes} />
 
-            {/* Quick Wins */}
-            <QuickWins wins={analysis.quick_wins_60_min} />
-
-            {/* Timeline */}
-            <TimelineList notes={analysis.timeline_notes} />
-
-            {/* Motion Audit */}
-            <MotionAudit
-              data={analysis.motion_audit}
-              microInteractions={analysis.micro_interactions}
-            />
+              {/* Motion Audit */}
+              <MotionAudit
+                data={analysis.motion_audit}
+                microInteractions={analysis.micro_interactions}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      </ReportErrorBoundary>
     </main>
   );
 }

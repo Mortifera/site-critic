@@ -53,75 +53,80 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
       onSubmit={handleSubmit}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.2 }}
+      transition={{ duration: 0.5, delay: 0.2, ease: [0.25, 1, 0.5, 1] }}
       className="w-full max-w-2xl mx-auto"
     >
-      <div className="relative">
-        <input
-          type="text"
-          value={url}
-          onChange={(e) => {
-            setUrl(e.target.value);
-            setError("");
-          }}
-          placeholder="https://example.com"
-          disabled={isLoading}
-          className="w-full h-14 px-5 pr-40 rounded-xl bg-[var(--card)] border border-white/10 text-white placeholder-white/30 text-lg outline-none transition-all duration-200 focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--primary)]/20 disabled:opacity-50"
-          aria-label="Website URL"
-        />
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="absolute right-2 top-1/2 -translate-y-1/2 h-10 px-6 rounded-lg bg-[var(--primary)] text-black font-semibold text-sm transition-all duration-200 hover:brightness-110 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          {isLoading ? (
-            <span className="flex items-center gap-2">
-              <svg
-                className="animate-spin h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
-              Starting...
-            </span>
-          ) : (
-            "Get AI Feedback"
-          )}
-        </button>
+      <div
+        className="relative rounded-2xl bg-[var(--card)] p-2"
+        style={{ boxShadow: "0 20px 50px rgba(0,0,0,0.08)" }}
+      >
+        <div className="relative flex items-center">
+          <input
+            type="text"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setError("");
+            }}
+            placeholder="Enter any website URL..."
+            disabled={isLoading}
+            className="w-full h-12 px-5 pr-36 rounded-xl bg-transparent text-[var(--foreground)] placeholder-[var(--muted-foreground)]/60 text-base outline-none disabled:opacity-50"
+            aria-label="Website URL"
+          />
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-6 rounded-lg bg-[var(--ui-dark)] text-white font-semibold text-sm transition-all duration-300 hover:bg-[var(--foreground)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <svg
+                  className="animate-spin h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+                Starting...
+              </span>
+            ) : (
+              "Analyze"
+            )}
+          </button>
+        </div>
       </div>
 
       {error && (
         <motion.p
           initial={{ opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-2 text-sm text-red-400"
+          className="mt-3 text-sm text-[var(--score-negative)]"
         >
           {error}
         </motion.p>
       )}
 
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm text-white/40">
+      <div className="mt-4 flex items-center justify-between">
+        <div className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
           <span>Try:</span>
           {EXAMPLE_URLS.map((example) => (
             <button
               key={example}
               type="button"
               onClick={() => setUrl(example)}
-              className="hover:text-white/70 transition-colors underline underline-offset-2"
+              className="hover:text-[var(--foreground)] transition-colors duration-200 underline underline-offset-2 decoration-[var(--border)]"
             >
               {example.replace("https://", "")}
             </button>
@@ -130,7 +135,7 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
         <button
           type="button"
           onClick={() => setShowOptions(!showOptions)}
-          className="text-sm text-white/40 hover:text-white/70 transition-colors"
+          className="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors duration-200"
         >
           {showOptions ? "Hide options" : "Options"}
         </button>
@@ -141,20 +146,23 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
           exit={{ opacity: 0, height: 0 }}
-          className="mt-4 p-4 rounded-xl bg-[var(--card)] border border-white/10 grid grid-cols-2 gap-4"
+          className="mt-4 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] grid grid-cols-2 gap-6"
+          style={{ boxShadow: "0 4px 20px rgba(0,0,0,0.04)" }}
         >
           <div>
-            <label className="block text-sm text-white/50 mb-2">Device</label>
+            <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted-foreground)] mb-3">
+              Device
+            </label>
             <div className="flex gap-2">
               {(["desktop", "mobile"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDevice(d)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     device === d
-                      ? "bg-[var(--primary)] text-black"
-                      : "bg-white/5 text-white/60 hover:bg-white/10"
+                      ? "bg-[var(--ui-dark)] text-white"
+                      : "bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)]"
                   }`}
                 >
                   {d.charAt(0).toUpperCase() + d.slice(1)}
@@ -163,17 +171,19 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
             </div>
           </div>
           <div>
-            <label className="block text-sm text-white/50 mb-2">Depth</label>
+            <label className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted-foreground)] mb-3">
+              Depth
+            </label>
             <div className="flex gap-2">
               {(["quick", "deep"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDepth(d)}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                     depth === d
-                      ? "bg-[var(--primary)] text-black"
-                      : "bg-white/5 text-white/60 hover:bg-white/10"
+                      ? "bg-[var(--ui-dark)] text-white"
+                      : "bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-[var(--border)]"
                   }`}
                 >
                   {d.charAt(0).toUpperCase() + d.slice(1)}
