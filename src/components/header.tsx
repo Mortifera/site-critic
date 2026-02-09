@@ -13,10 +13,11 @@ export function Header() {
       transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
       className="fixed top-0 left-0 right-0 z-50 h-[60px] flex items-center justify-between px-6 md:px-10"
       style={{
-        background: "rgba(242, 240, 233, 0.8)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        borderBottom: "1px solid rgba(0, 0, 0, 0.06)",
+        background: "rgba(242, 240, 233, 0.7)",
+        backdropFilter: "blur(14px) saturate(180%)",
+        WebkitBackdropFilter: "blur(14px) saturate(180%)",
+        borderBottom: "1px solid rgba(255, 255, 255, 0.35)",
+        boxShadow: "0 8px 32px rgba(31, 38, 135, 0.06)",
       }}
     >
       <Link href="/" className="flex items-center">

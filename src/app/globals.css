@@ -35,6 +35,80 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Paper grain noise overlay — removes digital harshness */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.3;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  mix-blend-mode: overlay;
+}
+
+/* Glass panel utility */
+.glass-panel {
+  background: rgba(242, 240, 233, 0.7);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.06);
+}
+
+/* Clip-path text reveal container */
+.reveal-clip {
+  overflow: hidden;
+}
+
+/* Magnetic button base */
+.magnetic-wrap {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Shine sweep effect for CTAs */
+.shine-btn {
+  position: relative;
+  overflow: hidden;
+}
+.shine-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.15),
+    transparent
+  );
+  transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.shine-btn:hover::after {
+  left: 130%;
+}
+
+/* Soft key-light simulation — hero only */
+.hero-light {
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    rgba(197, 160, 89, 0.06) 0%,
+    transparent 60%
+  );
+}
+
+/* Contact shadow beneath floating objects */
+.contact-shadow {
+  filter: blur(30px);
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 50%;
+}
+
 /* Serif utility */
 .font-serif {
   font-family: var(--font-serif), Georgia, "Times New Roman", serif;

@@ -57,8 +57,15 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
       className="w-full max-w-2xl mx-auto"
     >
       <div
-        className="relative rounded-2xl bg-[var(--card)] p-2"
-        style={{ boxShadow: "0 20px 50px rgba(0,0,0,0.08)" }}
+        className="relative rounded-2xl p-2"
+        style={{
+          background: "rgba(255, 255, 255, 0.85)",
+          backdropFilter: "blur(14px) saturate(180%)",
+          WebkitBackdropFilter: "blur(14px) saturate(180%)",
+          border: "1px solid rgba(255, 255, 255, 0.5)",
+          boxShadow:
+            "0 20px 50px rgba(0,0,0,0.08), 0 8px 32px rgba(31, 38, 135, 0.04)",
+        }}
       >
         <div className="relative flex items-center">
           <input
@@ -76,7 +83,7 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-6 rounded-lg bg-[var(--ui-dark)] text-white font-semibold text-sm transition-all duration-300 hover:bg-[var(--foreground)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="shine-btn absolute right-1 top-1/2 -translate-y-1/2 h-10 px-6 rounded-lg bg-[var(--ui-dark)] text-white font-semibold text-sm transition-all duration-300 hover:bg-[var(--foreground)] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
