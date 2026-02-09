@@ -181,7 +181,7 @@ export default function ReportPage() {
                     <polygon points="23 7 16 12 23 17 23 7" />
                     <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
                   </svg>
-                  Video
+                  Chat With Video
                 </button>
                 <button
                   onClick={() => setChatMode("analysis")}
@@ -190,7 +190,7 @@ export default function ReportPage() {
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
-                  Analysis
+                  Chat With Analysis
                 </button>
               </>
             )}
